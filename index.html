@@ -14,7 +14,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:,">
 <meta name="theme-color" content="#111111">
 <style>
@@ -24,13 +24,12 @@
 :root{
   color-scheme:light;
   --preto:#111111;--marfim:#F7F5EE;--grafite:#262826;--cinza:#8A8A85;--cinza-claro:#B9B8B1;
-  --bar:62px;--safe:env(safe-area-inset-bottom,0px);
-  --H:calc(100vh - var(--bar) - var(--safe));
+  --H:100vh;
   --frame:calc(var(--H)*.5625);
   --pad:clamp(24px,4.4vw,72px);
   --serif:"Petrona",Georgia,"Times New Roman",serif;--sans:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
 }
-@supports(height:100dvh){:root{--H:calc(100dvh - var(--bar) - var(--safe))}}
+@supports(height:100dvh){:root{--H:100dvh}}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%;overflow:hidden;background:var(--preto);color:var(--preto)}
 body{font:400 16px/1.5 var(--sans);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
@@ -133,15 +132,7 @@ em{font-style:italic}
 .rodape address{font-style:normal;display:flex;flex-wrap:wrap;gap:4px 36px;align-items:center}
 .rodape a{text-underline-offset:4px;text-decoration-thickness:1px;display:inline-flex;align-items:center;min-height:44px}
 
-/* linha do tempo: a navegação é uma tira de filme */
-.linha{position:fixed;inset:auto 0 0;height:calc(var(--bar) + var(--safe));padding:6px 0 calc(6px + var(--safe));background:var(--preto);display:flex;gap:2px;z-index:5;touch-action:none;cursor:ew-resize;user-select:none;-webkit-user-select:none}
-.linha button{flex:1 1 0;min-width:0;height:100%;background:#262826 0 50%/auto 100% repeat-x;opacity:.42;transition:opacity .3s;cursor:inherit}
-.linha button[aria-current=true],.linha button.visto{opacity:1}
-.linha button:focus-visible{outline-offset:-3px;color:var(--marfim)}
-.agulha{position:absolute;top:0;bottom:var(--safe);left:0;width:3px;margin-left:-1.5px;background:var(--marfim);transform:translateX(calc(6px + var(--p,0)*(100vw - 12px)));box-shadow:0 0 0 2px var(--preto);pointer-events:none}
-.agulha::before{content:"";position:absolute;top:-5px;left:50%;width:13px;height:13px;margin-left:-6.5px;border-radius:50%;background:var(--marfim);box-shadow:0 0 0 2px var(--preto)}
-.rotulo{position:absolute;bottom:calc(100% + 12px);left:0;transform:translateX(-50%);background:var(--marfim);color:var(--preto);font:400 17px/1 var(--serif);padding:10px 14px;white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none;box-shadow:0 4px 20px rgba(0,0,0,.25)}
-.rotulo.on{opacity:1}
+/* setas */
 .seta{position:fixed;z-index:4;top:calc(var(--H)/2 - 28px);width:56px;height:56px;border-radius:50%;background:var(--preto);color:var(--marfim);box-shadow:0 0 0 1px rgba(247,245,238,.3);display:grid;place-items:center;transition:opacity .3s,transform .35s cubic-bezier(.2,.7,.2,1)}
 .seta svg,.x svg{width:22px;height:22px}
 .seta.ant{left:18px;opacity:0}.seta.ant.perto,.seta.ant:focus-visible{opacity:1}.seta.prox{right:18px}
@@ -165,7 +156,6 @@ dialog::backdrop{background:#0B0B0B}
 @media (hover:hover){
   .q:hover .play{transform:scale(1.12)}
   .lista button:hover{padding-left:12px}
-  .linha button:hover{opacity:1}
   .seta:hover{transform:scale(1.08)}
 }
 /* tablet e celular em pé */
@@ -195,7 +185,7 @@ dialog::backdrop{background:#0B0B0B}
   .tela{order:2;height:100%;aspect-ratio:auto;width:100%}
   .troca{order:1;flex-direction:row;padding:6px 8px;align-items:center}
   .troca .x#fecha{order:2}
-  .ficha{order:3;padding:14px 20px calc(18px + var(--safe));display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;align-items:center}
+  .ficha{order:3;padding:14px 20px 18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;align-items:center}
   .ficha h3{font-size:23px;line-height:1.05;grid-column:1}
   .ficha .cli{font-size:14px;grid-column:1}
   .ficha p{display:none}
@@ -226,12 +216,10 @@ dialog::backdrop{background:#0B0B0B}
   .seta.prox{left:50%;right:auto;margin-left:-27px;width:54px;height:54px;top:calc(var(--H) - 76px)}
   .seta.prox svg{transform:rotate(90deg)}
   .livro:not(.inicio)~.seta.prox{opacity:0;pointer-events:none}
-  .linha{gap:1px}
   .q::after{height:56%;background:linear-gradient(to top,rgba(10,10,10,.95),rgba(10,10,10,.78) 45%,transparent)}
 }
 /* celular deitado */
 @media (max-height:520px){
-  :root{--bar:48px}
   .seta{width:46px;height:46px;top:calc(var(--H)/2 - 23px)}
   .abre,.essencia,.faz,.fim-pg,.olhar{gap:16px;padding-block:20px}
   .lista button{font-size:18px;min-height:44px;padding:8px 0}
@@ -254,7 +242,7 @@ dialog::backdrop{background:#0B0B0B}
 <body>
 <main class="livro" id="livro" tabindex="0" aria-label="Portfólio INBY FILMS">
 
-<section class="pg capa marfim" data-c="Início" data-t="processo" data-s>
+<section class="pg capa marfim" data-c="Início" data-s>
   <div class="capa-txt">
     <p class="slogan">Crafted to communicate</p>
     <h1><img src="i/logo-preto.png" width="1400" height="808" alt="INBY FILMS"></h1>
@@ -268,12 +256,12 @@ dialog::backdrop{background:#0B0B0B}
   </div>
 </section>
 
-<section class="pg essencia preto" data-t="jornada" data-s>
+<section class="pg essencia preto" data-s>
   <h2><span><b>In,</b> estar dentro.</span><span><em><b>By,</b> ter autoria.</em></span></h2>
   <p>Entramos na sua marca para encontrar o que merece ser mostrado. E filmamos com olhar próprio.</p>
 </section>
 
-<section class="pg abre marfim" data-c="Institucionais" data-t="inst" data-s>
+<section class="pg abre marfim" data-c="Institucionais" data-s>
   <div><h2>Vídeos <em>institucionais</em></h2><p class="ramo">A empresa vista por dentro.</p></div>
   <img class="abre-img" src="i/inst.jpg" loading="lazy" alt="">
   <ul class="lista" data-l="sol obra"></ul>
@@ -281,7 +269,7 @@ dialog::backdrop{background:#0B0B0B}
 <button class="q" data-w="sol" data-s></button>
 <button class="q" data-w="obra" data-s></button>
 
-<section class="pg abre grafite" data-c="Comerciais" data-t="a1" data-s>
+<section class="pg abre grafite" data-c="Comerciais" data-s>
   <div><h2>Comerciais</h2><p class="ramo">Produtos e serviços em destaque.</p></div>
   <img class="abre-img" src="i/a1.jpg" loading="lazy" alt="">
   <ul class="lista" data-l="copa processo"></ul>
@@ -289,7 +277,7 @@ dialog::backdrop{background:#0B0B0B}
 <button class="q" data-w="copa" data-s></button>
 <button class="q" data-w="processo" data-s></button>
 
-<section class="pg abre preto" data-c="Campanhas e eventos" data-t="a3" data-s>
+<section class="pg abre preto" data-c="Campanhas e eventos" data-s>
   <div><h2>Campanhas <em>e eventos</em></h2><p class="ramo">Quando a data não espera.</p></div>
   <img class="abre-img" src="i/a3.jpg" loading="lazy" alt="">
   <ul class="lista" data-l="seletivo jornada"></ul>
@@ -297,7 +285,7 @@ dialog::backdrop{background:#0B0B0B}
 <button class="q" data-w="seletivo" data-s></button>
 <button class="q" data-w="jornada" data-s></button>
 
-<section class="pg abre marfim" data-c="Redes sociais e stories" data-t="a4" data-s>
+<section class="pg abre marfim" data-c="Redes sociais e stories" data-s>
   <div><h2>Redes sociais <em>e stories</em></h2><p class="ramo">Feitos para a tela do celular.</p></div>
   <img class="abre-img" src="i/a4.jpg" loading="lazy" alt="">
   <ul class="lista" data-l="garantia story1 story2"></ul>
@@ -308,7 +296,7 @@ dialog::backdrop{background:#0B0B0B}
   <button class="q" data-w="story2" data-sm></button>
 </div>
 
-<section class="pg olhar marfim" data-c="O olhar" data-t="e2" data-s>
+<section class="pg olhar marfim" data-c="O olhar" data-s>
   <h2>A estética <em>serve à marca.</em></h2>
   <ul>
     <li><img loading="lazy" src="i/e1.jpg" alt="Melancia contra uma parede clara"><span>Clareza antes do excesso</span></li>
@@ -318,7 +306,7 @@ dialog::backdrop{background:#0B0B0B}
   </ul>
 </section>
 
-<section class="pg faz grafite" data-c="Da ideia à entrega" data-t="e1" data-s>
+<section class="pg faz grafite" data-c="Da ideia à entrega" data-s>
   <p class="t">Da ideia à entrega</p>
   <ol>
     <li>Imersão</li><li>Planejamento</li><li>Captação</li><li>Edição</li><li><em>Entrega</em></li>
@@ -326,7 +314,7 @@ dialog::backdrop{background:#0B0B0B}
   <p class="t">Você recebe o vídeo editado e pronto para publicar.</p>
 </section>
 
-<section class="pg iarley preto" data-c="Iarley Oliveira" data-t="iarley" data-s>
+<section class="pg iarley preto" data-c="Iarley Oliveira" data-s>
   <img src="i/iarley.jpg?5" width="1827" height="1827" alt="Retrato de Iarley Oliveira, de camisa preta, sorrindo">
   <div>
     <h2>Iarley Oliveira</h2>
@@ -335,7 +323,7 @@ dialog::backdrop{background:#0B0B0B}
   </div>
 </section>
 
-<section class="pg fim-pg marfim" data-c="Vamos criar?" data-t="obra" data-s>
+<section class="pg fim-pg marfim" data-c="Vamos criar?" data-s>
   <video class="fecho" data-auto muted loop playsinline preload="none" poster="i/jornada.jpg" src="p/capa.mp4" aria-hidden="true"></video>
   <h2>Vamos <em>criar?</em></h2>
   <div class="escolhe">
@@ -363,7 +351,6 @@ dialog::backdrop{background:#0B0B0B}
 
 <button class="seta ant" id="ant" aria-label="Página anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 12H4m6-6-6 6 6 6"/></svg></button>
 <button class="seta prox" id="prox" aria-label="Próxima página"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
-<nav class="linha" id="linha" aria-label="Linha do tempo do portfólio"><span class="rotulo" id="rotulo" aria-hidden="true"></span><i class="agulha" aria-hidden="true"></i></nav>
 
 <dialog id="sala" aria-label="Vídeo"><div class="sala">
   <div class="ficha"><span class="cli" id="scli"></span><h3 id="stit"></h3><p id="stxt"></p><a id="szap" target="_blank" rel="noopener">Quero um assim</a></div>
@@ -405,7 +392,7 @@ const previas=on=>$$("video[data-auto],.q video").forEach(v=>on&&v._vis?toca(v):
 /* passar páginas */
 const paradas=()=>$$(cel.matches?"[data-s]:not(.par),[data-sm]":"[data-s]").filter(e=>e.offsetWidth);
 const pos=()=>cel.matches?livro.scrollTop:livro.scrollLeft,poe=x=>{cel.matches?livro.scrollTop=x:livro.scrollLeft=x};
-const tam=e=>cel.matches?e.offsetHeight:e.offsetWidth,vista=()=>cel.matches?livro.clientHeight:livro.clientWidth;
+const vista=()=>cel.matches?livro.clientHeight:livro.clientWidth;
 const X=e=>{const a=e.getBoundingClientRect(),b=livro.getBoundingClientRect();return cel.matches?a.top-b.top+livro.scrollTop:a.left-b.left+livro.scrollLeft};
 const maxX=()=>(cel.matches?livro.scrollHeight:livro.scrollWidth)-vista();
 let alvo=null,raf=0,de=0,t0=0;
@@ -422,29 +409,14 @@ addEventListener("keydown",e=>{if(sala.open)return;
  const f={ArrowRight:()=>muda(1),PageDown:()=>muda(1),...(cel.matches&&{ArrowDown:()=>muda(1),ArrowUp:()=>muda(-1)}),ArrowLeft:()=>muda(-1),PageUp:()=>muda(-1),Home:()=>vai(0),End:()=>vai(maxX())}[e.key];if(f){e.preventDefault();f()}});
 
 /* a seta de voltar só aparece perto da borda */
-addEventListener("pointermove",e=>$("#ant").classList.toggle("perto",e.pointerType==="mouse"&&e.clientX<130&&e.clientY<innerHeight-90),{passive:true});
+addEventListener("pointermove",e=>$("#ant").classList.toggle("perto",e.pointerType==="mouse"&&e.clientX<130),{passive:true});
 
-/* linha do tempo */
-const linha=$("#linha"),rotulo=$("#rotulo"),fim=$(".agulha");
-const trechos=$$("[data-s]:not(.par),[data-sm]").map(e=>{const b=document.createElement("button");let c=e;while(c&&!(c.dataset&&c.dataset.c))c=c.previousElementSibling||c.parentElement;
- const nome=e.dataset.w?T[e.dataset.w][1]:e.dataset.c||"Essência";b.style.backgroundImage=`url(i/${e.dataset.w||e.dataset.t}.jpg)`;b.setAttribute("aria-label","Ir para "+nome);linha.insertBefore(b,fim);return{e,b,nome}});
-const proporcao=()=>trechos.forEach(t=>t.b.style.flexGrow=tam(t.e));
-const destino=t=>X(cel.matches||!t.e.matches("[data-sm]")?t.e:t.e.parentElement);
-const mostra=(t,x)=>{rotulo.textContent=t.nome;const m=rotulo.offsetWidth/2+8;rotulo.style.left=Math.max(m,Math.min(innerWidth-m,x))+"px";rotulo.classList.add("on")};
-const sob=x=>trechos.find(t=>{const r=t.b.getBoundingClientRect();return x>=r.left-2&&x<=r.right+2})||trechos[x<4?0:trechos.length-1];
-let arrasta=false,ult=null;
-linha.addEventListener("pointerdown",e=>{arrasta=true;linha.setPointerCapture(e.pointerId);ult=sob(e.clientX);mostra(ult,e.clientX);vai(destino(ult))});
-linha.addEventListener("pointermove",e=>{const t=sob(e.clientX);if(arrasta){if(t!==ult){ult=t;vai(destino(t))}mostra(t,e.clientX)}else if(e.pointerType==="mouse")mostra(t,e.clientX)});
-const solta=()=>{arrasta=false;rotulo.classList.remove("on")};
-linha.addEventListener("pointerup",solta);linha.addEventListener("pointercancel",solta);linha.addEventListener("pointerleave",()=>arrasta||solta());
-trechos.forEach(t=>t.b.addEventListener("click",e=>{if(e.detail===0)vai(destino(t))}));
-const estado=()=>{const x=pos(),m=maxX(),p=m>0?x/m:0;linha.style.setProperty("--p",p);livro.classList.toggle("inicio",x<20);$("#ant").disabled=x<2;$("#prox").disabled=x>m-2;
- const c=x+vista()*p;trechos.forEach(t=>{const a=X(t.e),z=a+tam(t.e);t.b.classList.toggle("visto",a<=c+1);t.b.setAttribute("aria-current",a<=c&&z>c)})};
-livro.addEventListener("scroll",estado,{passive:true});proporcao();
+const estado=()=>{const x=pos(),m=maxX();livro.classList.toggle("inicio",x<20);$("#ant").disabled=x<2;$("#prox").disabled=x>m-2};
+livro.addEventListener("scroll",estado,{passive:true});
 /* girar o aparelho mantém a mesma página */
 let atual=null,larg=innerWidth,alt=innerHeight;
 livro.addEventListener("scroll",()=>{if(innerWidth===larg&&innerHeight===alt){const x=pos();atual=paradas().reduce((a,b)=>Math.abs(X(b)-x)<Math.abs(X(a)-x)?b:a)}},{passive:true});
-addEventListener("resize",()=>{if((innerWidth!==larg||cel.matches&&innerHeight!==alt)&&atual){para();const a=atual.offsetWidth?atual:atual.matches(".par")?atual.querySelector(".q"):atual;poe(X(a))}larg=innerWidth;alt=innerHeight;proporcao();estado()});
+addEventListener("resize",()=>{if((innerWidth!==larg||cel.matches&&innerHeight!==alt)&&atual){para();const a=atual.offsetWidth?atual:atual.matches(".par")?atual.querySelector(".q"):atual;poe(X(a))}larg=innerWidth;alt=innerHeight;estado()});
 
 /* sala de projeção */
 const vid=$("#svid");let agora="sol";
