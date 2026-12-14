@@ -201,11 +201,12 @@ dialog::backdrop{background:#0B0B0B}
   .ficha p{display:none}
   .ficha a{grid-column:2;grid-row:1/3;margin:0;padding:8px 16px;font-size:15px}
 }
-/* celular: cada quadro ocupa a tela inteira */
+/* celular: cada quadro ocupa a tela inteira e a rolagem é para baixo */
 @media (max-width:640px){
-  .livro{scroll-snap-type:x mandatory}
-  .pg,.q{scroll-snap-align:start;scroll-snap-stop:always}
-  .pg{width:100vw}
+  .livro{flex-direction:column;overflow:hidden auto;overscroll-behavior:contain;scroll-snap-type:y mandatory}
+  .pg,.q{scroll-snap-align:start}
+  .pg{width:100vw;overflow:hidden}
+  .fim-pg{height:auto;min-height:var(--H)}
   .q,.par .q{width:100vw;height:var(--H);margin:0!important}
   .par{display:contents}
   .capa-txt{padding:28px 24px 22px}
@@ -222,7 +223,8 @@ dialog::backdrop{background:#0B0B0B}
   .rodape a{min-height:40px}
   .rodape img{width:92px}
   .seta.ant{display:none}
-  .seta.prox{right:14px;width:50px;height:50px;top:calc(var(--H)*.42 - 25px)}
+  .seta.prox{left:50%;right:auto;margin-left:-27px;width:54px;height:54px;top:calc(var(--H) - 76px)}
+  .seta.prox svg{transform:rotate(90deg)}
   .livro:not(.inicio)~.seta.prox{opacity:0;pointer-events:none}
   .linha{gap:1px}
   .q::after{height:56%;background:linear-gradient(to top,rgba(10,10,10,.95),rgba(10,10,10,.78) 45%,transparent)}
@@ -250,7 +252,7 @@ dialog::backdrop{background:#0B0B0B}
 </style>
 </head>
 <body>
-<main class="livro" id="livro" tabindex="0" aria-label="Portfólio INBY FILMS, deslize para o lado">
+<main class="livro" id="livro" tabindex="0" aria-label="Portfólio INBY FILMS">
 
 <section class="pg capa marfim" data-c="Início" data-t="processo" data-s>
   <div class="capa-txt">
@@ -271,9 +273,9 @@ dialog::backdrop{background:#0B0B0B}
   <p>Entramos na sua marca para encontrar o que merece ser mostrado. E filmamos com olhar próprio.</p>
 </section>
 
-<section class="pg abre marfim" data-c="Institucionais" data-t="e3" data-s>
+<section class="pg abre marfim" data-c="Institucionais" data-t="inst" data-s>
   <div><h2>Vídeos <em>institucionais</em></h2><p class="ramo">A empresa vista por dentro.</p></div>
-  <img class="abre-img" src="i/e3.jpg" loading="lazy" alt="">
+  <img class="abre-img" src="i/inst.jpg" loading="lazy" alt="">
   <ul class="lista" data-l="sol obra"></ul>
 </section>
 <button class="q" data-w="sol" data-s></button>
@@ -402,20 +404,22 @@ const previas=on=>$$("video[data-auto],.q video").forEach(v=>on&&v._vis?toca(v):
 
 /* passar páginas */
 const paradas=()=>$$(cel.matches?"[data-s]:not(.par),[data-sm]":"[data-s]").filter(e=>e.offsetWidth);
-const X=e=>e.getBoundingClientRect().left-livro.getBoundingClientRect().left+livro.scrollLeft;
-const maxX=()=>livro.scrollWidth-livro.clientWidth;
+const pos=()=>cel.matches?livro.scrollTop:livro.scrollLeft,poe=x=>{cel.matches?livro.scrollTop=x:livro.scrollLeft=x};
+const tam=e=>cel.matches?e.offsetHeight:e.offsetWidth,vista=()=>cel.matches?livro.clientHeight:livro.clientWidth;
+const X=e=>{const a=e.getBoundingClientRect(),b=livro.getBoundingClientRect();return cel.matches?a.top-b.top+livro.scrollTop:a.left-b.left+livro.scrollLeft};
+const maxX=()=>(cel.matches?livro.scrollHeight:livro.scrollWidth)-vista();
 let alvo=null,raf=0,de=0,t0=0;
 const para=()=>{cancelAnimationFrame(raf);raf=0;alvo=null;livro.style.scrollSnapType=""};
-const passo=t=>{const k=Math.min(1,(t-t0)/620),e=1-Math.pow(1-k,4);livro.scrollLeft=de+(alvo-de)*e;if(k<1)raf=requestAnimationFrame(passo);else{livro.scrollLeft=alvo;para()}};
-const vai=x=>{x=Math.round(Math.max(0,Math.min(maxX(),x)));if(calmo){livro.scrollLeft=x;return}cancelAnimationFrame(raf);alvo=x;de=livro.scrollLeft;t0=performance.now();livro.style.scrollSnapType="none";raf=requestAnimationFrame(passo)};
-const muda=n=>{const x=alvo??livro.scrollLeft,xs=paradas().map(X);const p=n>0?xs.find(v=>v>x+4):xs.filter(v=>v<x-4).pop();vai(p??(n>0?maxX():0))};
+const passo=t=>{const k=Math.min(1,(t-t0)/620),e=1-Math.pow(1-k,4);poe(de+(alvo-de)*e);if(k<1)raf=requestAnimationFrame(passo);else{poe(alvo);para()}};
+const vai=x=>{x=Math.round(Math.max(0,Math.min(maxX(),x)));if(calmo){poe(x);return}cancelAnimationFrame(raf);alvo=x;de=pos();t0=performance.now();livro.style.scrollSnapType="none";raf=requestAnimationFrame(passo)};
+const muda=n=>{const x=alvo??pos(),xs=paradas().map(X);const p=n>0?xs.find(v=>v>x+4):xs.filter(v=>v<x-4).pop();vai(p??(n>0?maxX():0))};
 $("#ant").onclick=()=>muda(-1);$("#prox").onclick=()=>muda(1);
 livro.addEventListener("touchstart",para,{passive:true});
-livro.addEventListener("wheel",e=>{if(e.ctrlKey)return;if(Math.abs(e.deltaX)>Math.abs(e.deltaY)){para();return}
+livro.addEventListener("wheel",e=>{if(e.ctrlKey)return;if(cel.matches){para();return}if(Math.abs(e.deltaX)>Math.abs(e.deltaY)){para();return}
  const pg=e.target.closest(".pg");if(pg&&pg.scrollHeight>pg.clientHeight+2&&(e.deltaY>0?pg.scrollTop+pg.clientHeight<pg.scrollHeight-2:pg.scrollTop>1))return;
  e.preventDefault();vai((alvo??livro.scrollLeft)+(e.deltaMode?e.deltaY*32:e.deltaY)*1.6)},{passive:false});
 addEventListener("keydown",e=>{if(sala.open)return;
- const f={ArrowRight:()=>muda(1),PageDown:()=>muda(1),ArrowLeft:()=>muda(-1),PageUp:()=>muda(-1),Home:()=>vai(0),End:()=>vai(maxX())}[e.key];if(f){e.preventDefault();f()}});
+ const f={ArrowRight:()=>muda(1),PageDown:()=>muda(1),...(cel.matches&&{ArrowDown:()=>muda(1),ArrowUp:()=>muda(-1)}),ArrowLeft:()=>muda(-1),PageUp:()=>muda(-1),Home:()=>vai(0),End:()=>vai(maxX())}[e.key];if(f){e.preventDefault();f()}});
 
 /* a seta de voltar só aparece perto da borda */
 addEventListener("pointermove",e=>$("#ant").classList.toggle("perto",e.pointerType==="mouse"&&e.clientX<130&&e.clientY<innerHeight-90),{passive:true});
@@ -424,7 +428,7 @@ addEventListener("pointermove",e=>$("#ant").classList.toggle("perto",e.pointerTy
 const linha=$("#linha"),rotulo=$("#rotulo"),fim=$(".agulha");
 const trechos=$$("[data-s]:not(.par),[data-sm]").map(e=>{const b=document.createElement("button");let c=e;while(c&&!(c.dataset&&c.dataset.c))c=c.previousElementSibling||c.parentElement;
  const nome=e.dataset.w?T[e.dataset.w][1]:e.dataset.c||"Essência";b.style.backgroundImage=`url(i/${e.dataset.w||e.dataset.t}.jpg)`;b.setAttribute("aria-label","Ir para "+nome);linha.insertBefore(b,fim);return{e,b,nome}});
-const proporcao=()=>trechos.forEach(t=>t.b.style.flexGrow=t.e.offsetWidth);
+const proporcao=()=>trechos.forEach(t=>t.b.style.flexGrow=tam(t.e));
 const destino=t=>X(cel.matches||!t.e.matches("[data-sm]")?t.e:t.e.parentElement);
 const mostra=(t,x)=>{rotulo.textContent=t.nome;const m=rotulo.offsetWidth/2+8;rotulo.style.left=Math.max(m,Math.min(innerWidth-m,x))+"px";rotulo.classList.add("on")};
 const sob=x=>trechos.find(t=>{const r=t.b.getBoundingClientRect();return x>=r.left-2&&x<=r.right+2})||trechos[x<4?0:trechos.length-1];
@@ -434,13 +438,13 @@ linha.addEventListener("pointermove",e=>{const t=sob(e.clientX);if(arrasta){if(t
 const solta=()=>{arrasta=false;rotulo.classList.remove("on")};
 linha.addEventListener("pointerup",solta);linha.addEventListener("pointercancel",solta);linha.addEventListener("pointerleave",()=>arrasta||solta());
 trechos.forEach(t=>t.b.addEventListener("click",e=>{if(e.detail===0)vai(destino(t))}));
-const estado=()=>{const x=livro.scrollLeft,m=maxX(),p=m>0?x/m:0;linha.style.setProperty("--p",p);livro.classList.toggle("inicio",x<20);$("#ant").disabled=x<2;$("#prox").disabled=x>m-2;
- const c=x+livro.clientWidth*p;trechos.forEach(t=>{const a=X(t.e),z=a+t.e.offsetWidth;t.b.classList.toggle("visto",a<=c+1);t.b.setAttribute("aria-current",a<=c&&z>c)})};
+const estado=()=>{const x=pos(),m=maxX(),p=m>0?x/m:0;linha.style.setProperty("--p",p);livro.classList.toggle("inicio",x<20);$("#ant").disabled=x<2;$("#prox").disabled=x>m-2;
+ const c=x+vista()*p;trechos.forEach(t=>{const a=X(t.e),z=a+tam(t.e);t.b.classList.toggle("visto",a<=c+1);t.b.setAttribute("aria-current",a<=c&&z>c)})};
 livro.addEventListener("scroll",estado,{passive:true});proporcao();
 /* girar o aparelho mantém a mesma página */
-let atual=null,larg=innerWidth;
-livro.addEventListener("scroll",()=>{if(innerWidth===larg){const x=livro.scrollLeft;atual=paradas().reduce((a,b)=>Math.abs(X(b)-x)<Math.abs(X(a)-x)?b:a)}},{passive:true});
-addEventListener("resize",()=>{if(innerWidth!==larg&&atual){para();const a=atual.offsetWidth?atual:atual.matches(".par")?atual.querySelector(".q"):atual;livro.scrollLeft=X(a)}larg=innerWidth;proporcao();estado()});
+let atual=null,larg=innerWidth,alt=innerHeight;
+livro.addEventListener("scroll",()=>{if(innerWidth===larg&&innerHeight===alt){const x=pos();atual=paradas().reduce((a,b)=>Math.abs(X(b)-x)<Math.abs(X(a)-x)?b:a)}},{passive:true});
+addEventListener("resize",()=>{if((innerWidth!==larg||cel.matches&&innerHeight!==alt)&&atual){para();const a=atual.offsetWidth?atual:atual.matches(".par")?atual.querySelector(".q"):atual;poe(X(a))}larg=innerWidth;alt=innerHeight;proporcao();estado()});
 
 /* sala de projeção */
 const vid=$("#svid");let agora="sol";
